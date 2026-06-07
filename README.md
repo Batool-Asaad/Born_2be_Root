@@ -2,240 +2,415 @@
 
 *This activity has been created as part of the 42 curriculum by basaad.*
 
----
-
-## Description
-
-The goal of this project is to learn basic system administration by setting up a secure Linux server inside a virtual machine.
-
-In this project I installed **Debian Linux** on a virtual machine and configured several security rules such as user management, password policies, sudo configuration, SSH access, firewall rules, and a monitoring script.
-
-This project helped me understand how a Linux server works and how to configure it securely.
+> A Linux system administration and virtualization project focused on server setup, security hardening, networking, user management, and automated monitoring.
 
 ---
 
-## Virtual Machine Setup
+# Overview
 
-For this project I used **VirtualBox** to create the virtual machine because I am already familiar with it and it is easy to manage.
+`Born2BeRoot` is a system administration project from the 42 curriculum designed to introduce the fundamentals of Linux server management, virtualization, and system security.
 
-Inside VirtualBox I installed **Debian** as the operating system.
+The objective of the project is to create and configure a secure Linux server inside a virtual machine while following strict security and administration rules.
 
-During the installation I selected **LVM (Logical Volume Manager)** for disk partitioning because it provides flexible disk management.
-
-The system was installed **without a graphical interface** in order to keep the server minimal and secure.
-
----
-
-## Debian: Pros and Cons
-
-For this project I chose **Debian** as the operating system.
-
-### Pros
-
-Very **stable** and reliable.
-Large **community support** and documentation.
-Uses the **APT package manager**, which is simple and easy to use.
-Widely used in **servers and system administration**.
-Lightweight and works well without a graphical interface.
-
-
-### Cons
-
-Packages are sometimes **older** compared to other distributions.
-Hardware support may require additional configuration in some cases.
-Slightly less beginner-friendly than some desktop-focused distributions.
+Unlike programming-focused projects, `Born2BeRoot` emphasizes:
+- operating system architecture
+- Linux administration
+- virtualization
+- security hardening
+- user and permission management
+- networking
+- automated monitoring
 
 ---
 
+# Operating System Choice
 
-## Partitioning
-
-During the installation, I configured the disk using **LUKS encryption and LVM (Logical Volume Manager)** to improve both security and flexibility.
-
-First, the disk was divided into two main partitions:
-
-- `/boot` – contains the bootloader and kernel files required to start the system. This partition is not encrypted because the system needs access to it during boot.
-- an **encrypted partition (LUKS)** that contains the rest of the system.
-
-Inside the encrypted partition, I used **LVM** to create logical volumes for better disk management.
-
-The logical volumes are:
-
-- `/` (root) – contains the main system files and operating system.
-- `/home` – stores the personal files of users.
-- `swap` – used as virtual memory when the RAM is full.
-
-Using **LVM** allows flexible disk management because logical volumes can be resized or modified more easily than traditional partitions.
-
-Using **disk encryption (LUKS)** improves security by protecting the data stored on the disk, ensuring that the data cannot be accessed without the correct password.
+For this project, **Debian Stable** was selected because it provides:
+- high stability
+- excellent documentation
+- strong community support
+- lightweight server environments
+- beginner-friendly administration
 
 ---
 
-## Disk Structure
+# Debian vs Rocky Linux
 
+## Debian Advantages
+
+- stable and reliable
+- huge package ecosystem
+- lightweight
+- excellent documentation
+- easier for beginners
+
+## Debian Disadvantages
+
+- older packages compared to rolling-release systems
+- occasional manual hardware setup
+
+---
+
+## Rocky Linux Advantages
+
+- enterprise-focused
+- strong SELinux integration
+- highly secure
+- Red Hat compatible
+
+## Rocky Linux Disadvantages
+
+- steeper learning curve
+- more complex administration
+- stricter configuration requirements
+
+---
+
+# Virtualization
+
+The project requires using:
+- VirtualBox
+- or UTM
+
+For this implementation, **VirtualBox** was chosen because it is:
+- simple to use
+- widely documented
+- reliable for Linux virtualization
+
+---
+
+# Minimal Installation
+
+The system was installed without any graphical interface.
+
+Forbidden:
+- X.org
+- Wayland
+- desktop environments
+
+This improves:
+- security
+- performance
+- resource efficiency
+
+---
+
+# Disk Partitioning & Encryption
+
+The system was configured using:
+- LUKS encryption
+- LVM (Logical Volume Manager)
+
+---
+
+# Disk Structure
+
+```text
 Disk (sda)
 │
-├─ sda1 → /boot
+├── sda1 → /boot
 │
-└─ sda5
+└── sda5
      │
-     └─ LUKS encryption
-          │
-          └─ LVM
-               │
-               ├─ root  → /
-               ├─ swap  → swap
-               └─ home  → /home
----
-
-## Users and Groups
-
-After installing the system I created a user with my login name (basaad).
-
-This user was added to the following groups:
-
-- `sudo`
-- `user42`
-
-The **sudo group** allows the user to execute administrative commands without logging in as root.
+     └── LUKS Encryption
+            │
+            └── LVM
+                 │
+                 ├── root  → /
+                 ├── swap  → [SWAP]
+                 └── home  → /home
+```
 
 ---
 
-## Password Policy
+# Why Use LVM?
 
-To improve system security I configured a strong password policy.
-
-The rules are:
-
-- Password expires every **30 days**
-- Minimum **2 days** before changing password again
-- Warning **7 days** before password expiration
-- Minimum password length **10 characters**
-- Password must contain:
-  - one uppercase letter
-  - one lowercase letter
-  - one number
-- Password cannot contain the username
-- No more than **3 repeated characters**
-
-This configuration was implemented using **PAM (libpam-pwquality)**.
+LVM allows:
+- flexible resizing
+- easier storage management
+- scalable partitions
+- better organization
 
 ---
 
-## Sudo Configuration
+# Why Use Encryption?
 
-The `sudo` command was configured with additional security rules:
+LUKS encryption protects sensitive data stored on the disk.
 
-- Maximum **3 authentication attempts**
-- Custom message when the password is wrong
-- All sudo commands are **logged**
-- **TTY mode enabled**
-- Restricted secure path for commands
-
-These rules help prevent misuse of administrative privileges.
+Without the correct password:
+- the filesystem remains inaccessible
+- stored data stays protected
 
 ---
 
-## SSH Configuration
+# AppArmor vs SELinux
 
-SSH was installed to allow remote access to the server.
+## AppArmor
 
-For security reasons the following changes were applied:
+Used by Debian.
 
-- SSH port changed from **22 → 4242**
-- **Root login disabled**
+Advantages:
+- easier configuration
+- lightweight
+- beginner-friendly
 
-This reduces the risk of automated attacks targeting the default SSH port.
+---
+
+## SELinux
+
+Used by Rocky Linux.
+
+Advantages:
+- powerful security policies
+- enterprise-grade access control
+
+Disadvantages:
+- harder configuration
+- more complex policy management
+
+---
+
+# Users & Groups
+
+A user account using the login name was created and added to:
+
+```bash
+sudo
+user42
+```
+
+---
+
+# Password Policy
+
+Implemented using:
+- PAM
+- libpam-pwquality
+
+Rules:
+- password expires every 30 days
+- minimum 2 days before change
+- warning 7 days before expiration
+- minimum 10 characters
+- uppercase + lowercase + number required
+- username forbidden inside password
+- maximum 3 repeated characters
+
+---
+
+# SSH Configuration
+
+SSH was configured with:
+- port changed from `22` to `4242`
+- root login disabled
+
+This improves security and reduces automated attacks.
+
+---
+
+# Firewall Configuration
+
+The firewall was configured using **UFW**.
+
+Rules:
+- allow port `4242`
+- deny unnecessary incoming connections
+- enable firewall at startup
+
+---
+
+# UFW vs firewalld
+
+## UFW
+
+Advantages:
+- simple syntax
+- beginner-friendly
+- fast configuration
+
+---
+
+## firewalld
+
+Advantages:
+- advanced zone-based management
+- dynamic configuration
+
+Disadvantages:
+- more complex administration
+
+---
+
+# Sudo Configuration
+
+Implemented security rules:
+- maximum 3 authentication attempts
+- custom error message
+- command logging enabled
+- TTY mode enabled
+- restricted secure paths
+
+Logs are stored inside:
+
+```bash
+/var/log/sudo/
+```
+
+---
+
+# Monitoring Script
+
+A Bash script called:
+
+```bash
+monitoring.sh
+```
+
+was created to display system information every 10 minutes using:
+- `cron`
+- `wall`
+
+---
+
+# Monitoring Information
+
+The script displays:
+- system architecture
+- kernel version
+- physical CPU count
+- virtual CPU count
+- RAM usage
+- disk usage
+- CPU load
+- last reboot time
+- LVM status
+- active TCP connections
+- logged users
+- IP address
+- MAC address
+- sudo command count
+
+---
+
+# Cron Automation
+
+Example cron configuration:
+
+```bash
+*/10 * * * * /path/to/monitoring.sh
+```
+
+This automates system monitoring every 10 minutes.
+
+---
+
+# Project Structure
+
+```bash
+Born2BeRoot/
+├── README.md
+├── signature.txt
+└── monitoring.sh
+```
+
+---
+
+# Security Concepts Learned
+
+This project improved understanding of:
+- Linux administration
+- virtualization
+- system security
+- SSH configuration
+- firewall management
+- encrypted storage
+- PAM authentication
+- user permissions
+- Bash scripting
+- automation
+- monitoring systems
+
+---
+
+# Common Commands
+
+## User Management
+
+```bash
+adduser
+usermod
+passwd
+groups
+```
+
+---
+
+## Services
+
+```bash
+systemctl
+service
+```
 
 ---
 
 ## Firewall
 
-The firewall was configured using **UFW (Uncomplicated Firewall)**.
-
-Rules applied:
-
-- Allow **port 4242** for SSH
-- Block all other incoming connections
-
-This ensures that only necessary services are accessible.
-
----
-
-## Monitoring Script
-
-A bash script called:
-
-```
-monitoring.sh
+```bash
+ufw status
+ufw allow 4242
 ```
 
-was created to display system information.
+---
 
-The script runs every **10 minutes** using **cron** and sends the output to all terminals using the `wall` command.
+## SSH
 
-The script displays the following information:
-
-- OS architecture and kernel version
-- Number of physical CPUs
-- Number of virtual CPUs
-- RAM usage
-- Disk usage
-- CPU load
-- Last reboot time
-- LVM status
-- Active TCP connections
-- Number of logged users
-- Server IP address and MAC address
-- Number of sudo commands executed
+```bash
+ssh username@ip -p 4242
+```
 
 ---
 
-## Resources
+# Resources
 
-The following resources helped me during this project:
+## Documentation
 
-- Debian documentation
-- VirtualBox documentation
-- 42 project subject
-- https://www.datacamp.com/blog/what-is-a-virtual-machine
-- https://www.digitalocean.com/community/tutorials/ufw-essentials-common-firewall-rules-and-commands
-- https://www.redhat.com/en/blog/configure-hostname-linux
-- 
+- Debian Documentation
+- VirtualBox Documentation
+- Linux PAM Documentation
+- UFW Documentation
+- SSH Documentation
 
-AI tools were used only to help understand some commands and concepts.
+## Articles
 
----
-
-## Technical Choices
-
-### Debian vs Rocky Linux
-
-I chose **Debian** because it is stable, well documented, and widely used for servers.
+- https://wiki.debian.org/
+- https://help.ubuntu.com/community/UFW
+- https://wiki.archlinux.org/title/LVM
+- https://wiki.archlinux.org/title/Dm-crypt
 
 ---
 
-### AppArmor vs SELinux
+# AI Usage
 
-Debian uses **AppArmor** by default.  
-It is easier to configure compared to SELinux and still provides good security.
+AI tools were used for:
+- understanding Linux administration concepts
+- refining explanations
+- improving documentation structure
 
----
-
-### UFW vs Firewalld
-
-I used **UFW** because it is simpler and easier to manage for this project.
+All system setup, debugging, configuration, and testing were completed manually as part of the learning process.
 
 ---
 
-### VirtualBox vs UTM
+# What I Learned
 
-I used **VirtualBox** because I am already familiar with it and it is widely used for virtualization.
+`Born2BeRoot` provided foundational experience in Linux system administration and server security.
 
----
+Through this project, I learned:
+- how Linux servers operate
+- how virtualization works
+- how to secure remote access
+- how firewalls and permissions interact
+- how monitoring systems work
+- how Linux services are configured
 
-## Conclusion
-
-This project helped me understand the basics of Linux system administration and server security.
-
-Through this project I learned how to configure users, manage permissions, secure remote access, apply password policies, and monitor system information automatically.
+This project transformed Linux from a simple operating system into a fully configurable and secure server environment.
